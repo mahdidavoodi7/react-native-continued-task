@@ -54,10 +54,11 @@ class ContinuedTaskWorker(
     return try {
       coroutineScope {
         // Keep the notification in step with whatever JS last reported.
-        launch {
+        val collectJob = launch {
           task.displayState.collect { _ -> setForeground(foregroundInfoFor(task)) }
         }
         val success = task.awaitCompletion()
+        collectJob.cancel() 
         if (success) Result.success() else Result.failure()
       }
     } catch (cancellation: CancellationException) {
